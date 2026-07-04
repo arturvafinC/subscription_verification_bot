@@ -1,0 +1,16 @@
+services:
+  bot:
+    build:
+      context: .
+    image: subscription-verification-bot:latest
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/users.db
+      LOCATIONS_DB_PATH: /app/data/locations.db
+    volumes:
+      - bot_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  bot_data:

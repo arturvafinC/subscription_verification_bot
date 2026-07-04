@@ -58,6 +58,57 @@ CHANNEL_USERNAME=...
 python main.py
 ```
 
+## Запуск через Docker
+
+Проект запускается как Telegram polling bot, поэтому HTTP-порт не используется и пробрасывать порты не нужно. Данные SQLite сохраняются в `/app/data`.
+
+1. Подготовьте `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Заполните обязательные переменные: `BOT_TOKEN`, `BOT_USERNAME`, `ADMIN_USERNAMES`, `CHANNEL_ID`, `MATERIALS_LINK`, `CONFERENCE_LINK`. Реальные токены и ключи храните только в локальном `.env`.
+
+2. Соберите образ:
+
+```bash
+docker build -t subscription-verification-bot .
+```
+
+3. Запустите контейнер через `docker run`:
+
+```bash
+docker run --rm --env-file .env \
+  -e DATABASE_PATH=/app/data/users.db \
+  -e LOCATIONS_DB_PATH=/app/data/locations.db \
+  -v subscription_verification_bot_data:/app/data \
+  --name subscription-verification-bot \
+  subscription-verification-bot
+```
+
+4. Или запустите через Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+В Compose используется именованный volume `bot_data` для SQLite-баз. Порты не пробрасываются, потому что бот работает через Telegram long polling.
+
+Полезные команды:
+
+```bash
+docker compose logs -f
+docker compose down
+docker compose down -v  # остановить и удалить volume с SQLite-данными
+```
+
+Команда запуска внутри контейнера:
+
+```bash
+python main.py
+```
+
 ## Переменные окружения
 
 | Переменная | Описание | Обязательная |
